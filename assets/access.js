@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const root = new URL(document.body.dataset.root, location.href);
+  document.querySelector('.gate-brand').href = new URL('index.html', root).href;
+  document.querySelector('link[rel="icon"]').href = new URL('assets/favicon.svg', root).href;
   const gate = document.querySelector('#gate');
   const frame = document.querySelector('#journal-frame');
   const form = document.querySelector('#unlock-form');
@@ -9,7 +11,7 @@
   const status = document.querySelector('#access-status');
   const lockButton = document.querySelector('#lock-button');
   const urls = new Map();
-  let journal = null, busy = false, renderNumber = 0;
+  let journal = null, busy = false, renderNumber = 0, gateExitAnimation = null;
   function bytes(base64) { return Uint8Array.from(atob(base64), c => c.charCodeAt(0)); }
   function objectUrl(content, type) {
     const url = URL.createObjectURL(new Blob([content], {type}));
@@ -53,13 +55,28 @@
     const bridge = `(() => {
       const route = ${JSON.stringify(route)};
       const targetOrigin = ${JSON.stringify(location.origin)};
+      const rootUrl = ${JSON.stringify(root.href)};
       const send = message => parent.postMessage(message, targetOrigin);
+      let routePending = false;
       document.addEventListener('click', event => {
         const link = event.target.closest('a[href]');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
+        if (routePending) { event.preventDefault(); return; }
         const href = link.getAttribute('href');
-        if (href.startsWith('#')) { event.preventDefault(); const target = document.getElementById(decodeURIComponent(href.slice(1))); if (target) target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); return; }
-        event.preventDefault(); send({kind:'journal:navigate',href,route});
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const targetUrl = new URL(href, new URL(route, rootUrl));
+        const currentUrl = new URL(route, rootUrl);
+        if (targetUrl.origin === currentUrl.origin && targetUrl.pathname === currentUrl.pathname) {
+          event.preventDefault();
+          const target = targetUrl.hash ? document.getElementById(decodeURIComponent(targetUrl.hash.slice(1))) : null;
+          if (target) target.scrollIntoView({block:'start',behavior:reducedMotion?'auto':'smooth'});
+          else if (!targetUrl.hash) scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'});
+          return;
+        }
+        event.preventDefault(); routePending = true;
+        if (reducedMotion) { send({kind:'journal:navigate',href,route}); return; }
+        document.documentElement.classList.add('is-leaving');
+        setTimeout(() => send({kind:'journal:navigate',href,route}), 110);
       });
       new MutationObserver(() => send({kind:'journal:modal',open:!!document.querySelector('dialog[open]')})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
     })();`;
@@ -71,7 +88,8 @@
     };
     frame.srcdoc = '<!doctype html>\n' + doc.documentElement.outerHTML;
     document.title = doc.title;
-    gate.hidden = true; frame.hidden = false; lockButton.hidden = false;
+    gate.hidden = true; gateExitAnimation?.cancel(); gateExitAnimation = null;
+    frame.hidden = false; lockButton.hidden = false;
   }
   document.querySelector('#show-password').addEventListener('click', event => {
     const reveal = field.type === 'password';
@@ -104,6 +122,10 @@
         journal.assetUrls.set(path, objectUrl(bytes(asset.data), asset.type));
       }
       field.value = ''; status.textContent = '';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && gate.animate) {
+        gateExitAnimation = gate.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-5px)'}],{duration:150,easing:'ease-in',fill:'forwards'});
+        await gateExitAnimation.finished;
+      }
       render(routeFromAddress(), location.hash);
     } catch (error) {
       status.textContent = error.name === 'OperationError' ? '密码不正确，请重新输入。' : '暂时无法打开，请检查网络后重试。';
@@ -127,6 +149,7 @@
   addEventListener('popstate', () => { if (journal) render(routeFromAddress(), location.hash); });
   lockButton.addEventListener('click', () => {
     ++renderNumber; frame.onload = null; frame.srcdoc = ''; frame.hidden = true; lockButton.hidden = true;
+    gateExitAnimation?.cancel(); gateExitAnimation = null;
     for (const url of urls.keys()) URL.revokeObjectURL(url);
     urls.clear(); journal = null; gate.hidden = false; status.textContent = ''; field.value = '';
     document.title = 'Cloudscape_Journal · 访问密码'; field.focus();
