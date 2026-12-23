@@ -161,6 +161,7 @@
     gateExitAnimation?.cancel();
     gateExitAnimation = null;
     frame.hidden = false;
+    lockButton.classList.toggle('is-dark', route === 'posts/christmas-tree.html');
     lockButton.hidden = false;
   }
 
@@ -279,6 +280,7 @@
     frame.srcdoc = '';
     frame.hidden = true;
     lockButton.hidden = true;
+    lockButton.classList.remove('is-dark');
     gateExitAnimation?.cancel();
     gateExitAnimation = null;
     for (const url of urls.keys()) URL.revokeObjectURL(url);

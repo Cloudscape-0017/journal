@@ -3,7 +3,7 @@
   --ink: #171717;
   --muted: #646464;
   --line: #ddd;
-  --sans: Arial, "Helvetica Neue", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sans: "Segoe UI Variable", "Segoe UI", -apple-system, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
 }
 
 * {
@@ -223,28 +223,58 @@ input:focus-visible {
 .lock-button {
   position: fixed;
   z-index: 80;
-  top: 25px;
-  right: max(clamp(24px, 5.5vw, 96px), calc((100vw - 1580px) / 2 + clamp(24px, 5.5vw, 96px)));
-  display: flex;
+  top: 18px;
+  right: max(clamp(28px, 4.8vw, 78px), calc((100vw - 1320px) / 2 + 8px));
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 9px 13px;
-  border: 1px solid #ccc;
-  background: #fffffff2;
-  color: #171717;
-  backdrop-filter: blur(8px);
-  font-size: 12px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 13px 0 11px;
+  border: 1px solid #e2e6ee;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .86);
+  color: #464a52;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .01em;
+  transition: border-color .18s, background-color .18s, color .18s, box-shadow .18s, transform .18s;
 }
 
 .lock-button > svg {
-  width: 15px;
-  height: 15px;
+  width: 13.5px;
+  height: 13.5px;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
 }
 
 .lock-button:hover {
   border-color: #171717;
-  background: #fff;
+  background: #171717;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .14);
+  transform: translateY(-1px);
+}
+
+.lock-button:active {
+  transform: translateY(0);
+}
+
+.lock-button.is-dark {
+  border-color: rgba(237, 205, 140, .34);
+  background: rgba(9, 32, 34, .74);
+  color: #f3e4c3;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .24);
+}
+
+.lock-button.is-dark:hover {
+  border-color: #edcd8c;
+  background: #edcd8c;
+  color: #0b2223;
 }
 
 @keyframes arrive {
@@ -258,17 +288,14 @@ input:focus-visible {
   }
 }
 
-@media (max-width: 1000px) and (min-width: 681px) {
+@media (max-width: 680px) {
   .lock-button {
-    top: 21px;
-  }
-}
-
-@media (max-width: 680px) and (min-width: 481px) {
-  .lock-button {
-    top: 19px;
+    top: 16px;
     right: 24px;
-    min-height: 36px;
+    height: 32px;
+    padding: 0 11px 0 9px;
+    gap: 5px;
+    font-size: 12px;
   }
 }
 
@@ -286,23 +313,20 @@ input:focus-visible {
   .gate-footer {
     font-size: 11px;
   }
-  .lock-button {
-    top: 19px;
-    right: 24px;
-    min-height: 36px;
-    padding: 8px 11px;
-  }
 }
 
 @media (max-width: 359px) {
   .lock-button {
-    right: 18px;
-    padding-inline: 9px;
-    gap: 6px;
+    top: 17px;
+    right: 16px;
+    height: 30px;
+    padding: 0 9px 0 8px;
+    gap: 4px;
+    font-size: 11.5px;
   }
   .lock-button > svg {
-    width: 14px;
-    height: 14px;
+    width: 12.5px;
+    height: 12.5px;
   }
 }
 
